@@ -6,6 +6,35 @@ This Python CLI estimates how much a stream of coolant warms while carrying heat
 
 The model uses a water density of 0.997 kg/L and a specific heat of 4.186 kJ/(kg·°C). It assumes the entire stated heat load enters the modeled stream at constant flow. It excludes pump electricity, heat exchanger losses, water chemistry, and mine thermal recovery.
 
+## Thermal and compute architecture
+
+```mermaid
+flowchart LR
+    A[Compute heat load] --> B[Steady-state water energy balance]
+    C[Inlet temperature and flow] --> B
+    B --> D[Modeled outlet temperature]
+    E[Jobs and deadlines] --> F[Cooling-aware dispatch experiment]
+    G[Available cooling by slot] --> F
+    F --> H[IT energy]
+    F --> I[Backup chiller energy]
+    H --> J[Energy per completed job]
+    I --> J
+```
+
+### Engineering interpretation
+
+At fixed flow, the temperature rise scales linearly with heat load; at fixed heat load, it scales inversely with flow. The scheduling experiment is a separate synthetic model, not a coupled hydraulic or mine-reservoir simulation.
+
+| Design question | Additional evidence needed |
+| --- | --- |
+| Sustainable extraction | Seasonal flow and reservoir thermal recovery |
+| Heat transfer | Exchanger approach temperature, fouling and water chemistry |
+| Net electrical savings | Pump head, efficiency, auxiliary loads and chiller performance |
+| Operational resilience | Backup capacity, redundancy and workload deadline sensitivity |
+| Environmental feasibility | Site-specific discharge limits and permitting |
+
+The model is suitable for illustrating first-order trade-offs, not sizing or approving a real facility.
+
 ## Run the example
 
 Use Python 3.10 or later. Install the pinned dependency from the repository root.
